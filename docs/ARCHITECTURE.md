@@ -123,10 +123,16 @@ Le freelance peut supprimer son profil à tout moment, quel que soit son état.
 | `GET /api/missions` | Clé d'API | Rechercher des missions |
 | `GET /api/missions/{id}` | Clé d'API | Une mission |
 | `GET /api/sources` | Clé d'API | État des sources |
+| `GET /api/skills` | Clé d'API | Compétences partagées par les missions et les profils |
 | `GET /api/freelancers` | Clé d'API | Rechercher les profils publiés |
 | `GET /api/freelancers/{id}` | Clé d'API | Un profil publié |
-| `GET`, `PUT`, `DELETE /api/me/profile` | Freelance connecté | Gérer son propre profil |
-| `POST /api/admin/freelancers/{id}/approve` et `/reject` | Modérateur | Valider ou refuser un profil |
+| `POST /api/freelancers/{id}/contact` | Clé d'API | Écrire à un freelance sans voir son email |
+| `GET`, `PUT /api/me/profile` | Freelance connecté | Lire et modifier son profil |
+| `POST /api/me/profile/submit` et `/withdraw` | Freelance connecté | Envoyer son profil en validation, ou le retirer |
+| `GET /api/me/export` | Freelance connecté | Télécharger ses données |
+| `DELETE /api/me` | Freelance connecté | Supprimer son compte et ses données |
+| `GET /api/admin/freelancers` | Modérateur | Profils à valider |
+| `POST /api/admin/freelancers/{id}/approve` et `/reject` | Modérateur | Approuver ou refuser un profil |
 
 ## Hébergement Azure
 
@@ -163,4 +169,4 @@ L'arrêt automatique de l'API et de la base réduit le coût, mais la première 
 | Profils de freelances | À faire |
 | Hébergement Azure | À faire |
 
-L'avancement est suivi dans les [jalons](https://github.com/dotnetcameroon/remote-dotnet-api/milestones).
+L'avancement est suivi dans la [feuille de route](https://github.com/dotnetcameroon/remote-dotnet-api/issues/24).
