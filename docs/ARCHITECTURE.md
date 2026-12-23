@@ -1,0 +1,160 @@
+# Architecture
+
+Remote .NET API a deux missions :
+
+1. **Opportunités** : collecter et présenter les missions freelance et les emplois .NET ouverts aux pays francophones.
+2. **Freelances** : présenter les profils de freelances camerounais spécialisés en .NET.
+
+> Ce document décrit la **cible**. La section [État actuel](#état-actuel) indique ce qui existe déjà.
+
+## Vue d'ensemble
+
+```mermaid
+flowchart LR
+    subgraph Sources
+        H[Himalayas]
+        F[France Travail]
+        A[Adzuna]
+        E[Offres déposées<br/>par les entreprises]
+    end
+
+    subgraph Azure
+        C[Collector<br/>tâche planifiée]
+        API[Api<br/>ASP.NET Core]
+        DB[(Azure SQL<br/>Database)]
+        KV[Key Vault]
+        AI[Application<br/>Insights]
+    end
+
+    S[Site dotnet.cm]
+    L[Freelance]
+    M[Modérateur]
+
+    H & F & A & E --> C
+    C --> DB
+    API <--> DB
+    S -->|clé d'API| API
+    L -->|gère son profil| API
+    M -->|valide les profils| API
+    KV -.secrets.-> C & API
+    C & API -.journaux.-> AI
+```
+
+La collecte et l'API sont deux programmes séparés : une collecte lente ou en panne ne ralentit pas l'API, et l'API peut avoir plusieurs instances sans lancer plusieurs collectes.
+
+## Organisation du code
+
+Un **monolithe modulaire** : un seul dépôt et une seule base, avec deux modules qui ne dépendent pas l'un de l'autre. Des microservices ajouteraient des déploiements et des appels réseau sans bénéfice à notre échelle.
+
+```mermaid
+flowchart TD
+    Api --> Infrastructure
+    Collector --> Infrastructure
+    Api --> Core
+    Collector --> Core
+    Infrastructure --> Core
+```
+
+| Projet | Rôle | Dépend de |
+|---|---|---|
+| `RemoteDotnetApi.Core` | Entités, règles métier, cas d'usage et interfaces | Rien |
+| `RemoteDotnetApi.Infrastructure` | EF Core, SQL Server, connecteurs vers les sources | `Core` |
+| `RemoteDotnetApi.Api` | Routes HTTP, authentification, OpenAPI | `Core`, `Infrastructure` |
+| `RemoteDotnetApi.Collector` | Programme qui lance une collecte puis s'arrête | `Core`, `Infrastructure` |
+
+Dans chaque projet, le code est rangé par module : `Opportunities` et `Freelancers`.
+
+## Données
+
+```mermaid
+erDiagram
+    OPPORTUNITY {
+        string Id PK
+        string Source
+        string Kind "Mission ou Emploi"
+        string Title
+        string Company
+        string Url
+        datetimeoffset PublishedAt
+        datetimeoffset ExpiresAt
+    }
+    OPPORTUNITY ||--o{ OPPORTUNITY_COUNTRY : "ouverte à"
+    SOURCE_SYNC ||--o{ OPPORTUNITY : collecte
+    SOURCE_SYNC {
+        string Source PK
+        datetimeoffset SyncedAt
+    }
+    FREELANCER {
+        guid Id PK
+        string DisplayName
+        string Headline
+        string City
+        string Status "Brouillon, En attente, Publié, Refusé"
+        datetimeoffset ConsentedAt
+    }
+    FREELANCER }o--o{ SKILL : "maîtrise"
+    OPPORTUNITY }o--o{ SKILL : demande
+```
+
+### Cycle de vie d'un profil
+
+```mermaid
+stateDiagram-v2
+    [*] --> Brouillon
+    Brouillon --> EnAttente: envoi avec consentement
+    EnAttente --> Publié: approuvé
+    EnAttente --> Refusé: refusé avec un motif
+    Refusé --> EnAttente: corrigé
+    Publié --> EnAttente: modifié
+    Publié --> Brouillon: retiré par le freelance
+```
+
+Le freelance peut supprimer son profil à tout moment, quel que soit son état.
+
+## Routes
+
+| Route | Accès | Rôle |
+|---|---|---|
+| `GET /api/opportunities` | Clé d'API | Rechercher missions et emplois |
+| `GET /api/opportunities/{id}` | Clé d'API | Une opportunité |
+| `GET /api/sources` | Clé d'API | État des sources |
+| `GET /api/freelancers` | Clé d'API | Rechercher les profils publiés |
+| `GET /api/freelancers/{id}` | Clé d'API | Un profil publié |
+| `GET`, `PUT`, `DELETE /api/me/profile` | Freelance connecté | Gérer son propre profil |
+| `POST /api/admin/freelancers/{id}/approve` et `/reject` | Modérateur | Valider ou refuser un profil |
+
+## Hébergement Azure
+
+| Besoin | Service | Raison |
+|---|---|---|
+| API | Container Apps | Réutilise le `Dockerfile` et s'arrête quand personne ne l'utilise |
+| Collecte | Tâche planifiée Container Apps | Une seule exécution à la fois, facturée seulement pendant la collecte |
+| Base de données | Azure SQL Database | SQL Server géré, avec une [offre gratuite](https://learn.microsoft.com/azure/azure-sql/database/free-offer) |
+| Secrets | Key Vault | Aucun secret dans le dépôt ni dans l'image |
+| Accès entre services | Identités managées | Aucun mot de passe de base de données |
+| Suivi | Application Insights | Journaux, erreurs et alertes |
+| Création des ressources | Bicep | Environnement reproductible et relu en pull request |
+| Déploiement | GitHub Actions avec OIDC | Aucun identifiant Azure permanent dans GitHub |
+
+L'arrêt automatique de l'API et de la base réduit le coût, mais la première requête après une pause est plus lente. Le site doit donc garder les réponses en cache.
+
+## Règles non négociables
+
+- **Conditions des sources** : citer la source, garder le lien d'origine et ne pas retransmettre les offres à d'autres sites. C'est pourquoi l'API demande une clé.
+- **Consentement** : aucun profil n'est créé ou publié sans l'accord explicite du freelance. Aucun profil n'est copié depuis LinkedIn, Malt ou un autre site.
+- **Coordonnées privées** : l'email d'un freelance n'est jamais renvoyé par les routes publiques.
+- **Panne isolée** : une source qui échoue n'efface pas ses offres et ne bloque pas les autres.
+
+## État actuel
+
+| Élément | État |
+|---|---|
+| Collecte Himalayas | Fait |
+| Connecteurs France Travail et Adzuna | Écrits, à valider avec de vrais comptes |
+| Recherche, sous le nom `/api/jobs` | Fait |
+| Stockage | En mémoire et dans un fichier JSON, à remplacer par SQL Server |
+| Projets séparés `Core`, `Infrastructure`, `Api`, `Collector` | À faire : un seul projet aujourd'hui |
+| Profils de freelances | À faire |
+| Hébergement Azure | À faire |
+
+L'avancement est suivi dans les [jalons](https://github.com/dotnetcameroon/remote-dotnet-api/milestones).

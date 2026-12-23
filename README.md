@@ -2,9 +2,27 @@
 
 ![Build and Test](https://github.com/dotnetcameroon/remote-dotnet-api/actions/workflows/build-and-test.yml/badge.svg)
 
-Service de la communauté [.NET Cameroon](https://dotnet.cm) qui collecte les offres d'emploi .NET ouvertes aux pays francophones et les met à disposition du [site](https://github.com/dotnetcameroon/website).
+L'API de la communauté [.NET Cameroon](https://dotnet.cm) qui :
 
-## Fonctionnement
+- **collecte les opportunités .NET**, missions freelance et emplois, ouvertes aux pays francophones ;
+- **présentera les freelances camerounais spécialisés en .NET** (à venir).
+
+**Technologies** : .NET 11, ASP.NET Core. À venir : EF Core avec SQL Server, et hébergement sur Azure.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    Sources[Sources d'offres] --> Collector
+    Collector[Collecte planifiée] --> DB[(SQL Server)]
+    DB <--> API[API ASP.NET Core]
+    API --> Site[dotnet.cm]
+    Freelance[Freelances .NET] -->|profil| API
+```
+
+Ce schéma montre la cible. Les choix, le modèle de données et l'état d'avancement sont décrits dans [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md).
+
+## Collecte des opportunités
 
 1. **Collecte** : toutes les 6 heures, chaque source activée est lue en entier.
 2. **Tri** : seules restent les offres .NET ouvertes à au moins un pays francophone, quelle que soit la langue de l'annonce.
@@ -33,7 +51,7 @@ C'est pour cette raison que l'API demande une clé, réservée aux applications 
 
 ## Démarrer
 
-Prérequis : [SDK .NET 10](https://dotnet.microsoft.com/download/dotnet/10.0).
+Prérequis : [SDK .NET 11](https://dotnet.microsoft.com/download/dotnet/11.0).
 
 ```sh
 dotnet run --project src/RemoteDotnetApi
@@ -65,7 +83,7 @@ Filtres de `GET /api/jobs` :
 | `q` | `blazor` | Texte cherché dans le titre, l'entreprise et le résumé |
 | `country` | `CM` | Code ISO d'un pays francophone |
 | `remote` | `true` | Télétravail |
-| `contract` | `FullTime` | `FullTime`, `PartTime`, `Contract`, `Temporary`, `Internship`, `Other` |
+| `contract` | `Contract` | `Contract` (missions freelance), `FullTime`, `PartTime`, `Temporary`, `Internship`, `Other` |
 | `page`, `pageSize` | `1`, `20` | 100 offres par page au maximum |
 
 ## Configuration
@@ -90,7 +108,7 @@ Une seule instance doit tourner à la fois : les offres sont gardées en mémoir
 
 ## Contribuer
 
-Choisissez un [ticket](https://github.com/dotnetcameroon/remote-dotnet-api/issues), créez une branche `feature/<nom>` depuis `main`, puis ouvrez une pull request.
+Lisez l'[architecture](./docs/ARCHITECTURE.md), choisissez un [ticket](https://github.com/dotnetcameroon/remote-dotnet-api/issues), créez une branche `feature/<nom>` depuis `main`, puis ouvrez une pull request.
 
 Pour ajouter une source, implémentez `IJobSource` dans `src/RemoteDotnetApi/Sources` et déclarez-la dans `Program.cs`. Vérifiez d'abord que ses conditions d'utilisation autorisent l'affichage de ses offres : pas d'aspiration de sites sans accord.
 
