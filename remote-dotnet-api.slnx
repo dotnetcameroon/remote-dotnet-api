@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="src/RemoteDotnetApi/RemoteDotnetApi.csproj" />
+  <Project Path="tests/RemoteDotnetApi.Tests/RemoteDotnetApi.Tests.csproj" />
+</Solution>
