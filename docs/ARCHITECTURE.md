@@ -1,9 +1,11 @@
 # Architecture
 
-Remote .NET API a deux missions :
+Remote .NET API a deux objectifs :
 
-1. **Opportunités** : collecter et présenter les missions freelance et les emplois .NET ouverts aux pays francophones.
-2. **Freelances** : présenter les profils de freelances camerounais spécialisés en .NET.
+1. **Missions** : collecter et afficher les missions freelance .NET ouvertes aux pays francophones.
+2. **Freelances** : mettre en avant les développeurs .NET camerounais auprès des entreprises.
+
+Les emplois salariés ne font pas partie du service.
 
 > Ce document décrit la **cible**. La section [État actuel](#état-actuel) indique ce qui existe déjà.
 
@@ -13,9 +15,9 @@ Remote .NET API a deux missions :
 flowchart LR
     subgraph Sources
         H[Himalayas]
-        F[France Travail]
+        P[Plateformes partenaires]
         A[Adzuna]
-        E[Offres déposées<br/>par les entreprises]
+        E[Missions déposées<br/>par les entreprises]
     end
 
     subgraph Azure
@@ -30,7 +32,7 @@ flowchart LR
     L[Freelance]
     M[Modérateur]
 
-    H & F & A & E --> C
+    H & P & A & E --> C
     C --> DB
     API <--> DB
     S -->|clé d'API| API
@@ -62,24 +64,27 @@ flowchart TD
 | `RemoteDotnetApi.Api` | Routes HTTP, authentification, OpenAPI | `Core`, `Infrastructure` |
 | `RemoteDotnetApi.Collector` | Programme qui lance une collecte puis s'arrête | `Core`, `Infrastructure` |
 
-Dans chaque projet, le code est rangé par module : `Opportunities` et `Freelancers`.
+Dans chaque projet, le code est rangé par module : `Missions` et `Freelancers`.
 
 ## Données
 
 ```mermaid
 erDiagram
-    OPPORTUNITY {
+    MISSION {
         string Id PK
         string Source
-        string Kind "Mission ou Emploi"
         string Title
         string Company
+        decimal RateMin
+        decimal RateMax
+        string RateCurrency
+        string RatePeriod "Heure, jour, mois"
         string Url
         datetimeoffset PublishedAt
         datetimeoffset ExpiresAt
     }
-    OPPORTUNITY ||--o{ OPPORTUNITY_COUNTRY : "ouverte à"
-    SOURCE_SYNC ||--o{ OPPORTUNITY : collecte
+    MISSION ||--o{ MISSION_COUNTRY : "ouverte à"
+    SOURCE_SYNC ||--o{ MISSION : collecte
     SOURCE_SYNC {
         string Source PK
         datetimeoffset SyncedAt
@@ -93,7 +98,7 @@ erDiagram
         datetimeoffset ConsentedAt
     }
     FREELANCER }o--o{ SKILL : "maîtrise"
-    OPPORTUNITY }o--o{ SKILL : demande
+    MISSION }o--o{ SKILL : demande
 ```
 
 ### Cycle de vie d'un profil
@@ -115,8 +120,8 @@ Le freelance peut supprimer son profil à tout moment, quel que soit son état.
 
 | Route | Accès | Rôle |
 |---|---|---|
-| `GET /api/opportunities` | Clé d'API | Rechercher missions et emplois |
-| `GET /api/opportunities/{id}` | Clé d'API | Une opportunité |
+| `GET /api/missions` | Clé d'API | Rechercher des missions |
+| `GET /api/missions/{id}` | Clé d'API | Une mission |
 | `GET /api/sources` | Clé d'API | État des sources |
 | `GET /api/freelancers` | Clé d'API | Rechercher les profils publiés |
 | `GET /api/freelancers/{id}` | Clé d'API | Un profil publié |
@@ -143,14 +148,15 @@ L'arrêt automatique de l'API et de la base réduit le coût, mais la première 
 - **Conditions des sources** : citer la source, garder le lien d'origine et ne pas retransmettre les offres à d'autres sites. C'est pourquoi l'API demande une clé.
 - **Consentement** : aucun profil n'est créé ou publié sans l'accord explicite du freelance. Aucun profil n'est copié depuis LinkedIn, Malt ou un autre site.
 - **Coordonnées privées** : l'email d'un freelance n'est jamais renvoyé par les routes publiques.
-- **Panne isolée** : une source qui échoue n'efface pas ses offres et ne bloque pas les autres.
+- **Panne isolée** : une source qui échoue n'efface pas ses missions et ne bloque pas les autres.
 
 ## État actuel
 
 | Élément | État |
 |---|---|
 | Collecte Himalayas | Fait |
-| Connecteurs France Travail et Adzuna | Écrits, à valider avec de vrais comptes |
+| Connecteurs France Travail et Adzuna | Écrits, à valider avec de vrais comptes. France Travail publie surtout des emplois salariés |
+| Limiter la collecte aux missions | À faire : les emplois salariés sont encore renvoyés |
 | Recherche, sous le nom `/api/jobs` | Fait |
 | Stockage | En mémoire et dans un fichier JSON, à remplacer par SQL Server |
 | Projets séparés `Core`, `Infrastructure`, `Api`, `Collector` | À faire : un seul projet aujourd'hui |
