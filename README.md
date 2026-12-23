@@ -4,8 +4,8 @@
 
 L'API de la communauté [.NET Cameroon](https://dotnet.cm) qui :
 
-- **collecte les opportunités .NET**, missions freelance et emplois, ouvertes aux pays francophones ;
-- **présentera les freelances camerounais spécialisés en .NET** (à venir).
+- **collecte et affiche les missions freelance .NET** ouvertes aux pays francophones ;
+- **met en avant les développeurs .NET camerounais** auprès des entreprises (à venir).
 
 **Technologies** : .NET 11, ASP.NET Core. À venir : EF Core avec SQL Server, et hébergement sur Azure.
 
@@ -13,16 +13,18 @@ L'API de la communauté [.NET Cameroon](https://dotnet.cm) qui :
 
 ```mermaid
 flowchart LR
-    Sources[Sources d'offres] --> Collector
+    Sources[Sources de missions] --> Collector
     Collector[Collecte planifiée] --> DB[(SQL Server)]
     DB <--> API[API ASP.NET Core]
     API --> Site[dotnet.cm]
-    Freelance[Freelances .NET] -->|profil| API
+    Freelance[Développeurs .NET camerounais] -->|profil| API
 ```
 
 Ce schéma montre la cible. Les choix, le modèle de données et l'état d'avancement sont décrits dans [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md).
 
-## Collecte des opportunités
+## Collecte des missions
+
+> Aujourd'hui, l'API renvoie aussi des emplois salariés. En attendant le ticket [#16](https://github.com/dotnetcameroon/remote-dotnet-api/issues/16), ajoutez `contract=Contract` pour n'obtenir que les missions.
 
 1. **Collecte** : toutes les 6 heures, chaque source activée est lue en entier.
 2. **Tri** : seules restent les offres .NET ouvertes à au moins un pays francophone, quelle que soit la langue de l'annonce.
@@ -55,7 +57,7 @@ Prérequis : [SDK .NET 11](https://dotnet.microsoft.com/download/dotnet/11.0).
 
 ```sh
 dotnet run --project src/RemoteDotnetApi
-curl -H "X-Api-Key: dev-key" "http://localhost:5080/api/jobs?country=CM"
+curl -H "X-Api-Key: dev-key" "http://localhost:5080/api/jobs?country=CM&contract=Contract"
 ```
 
 La première collecte prend quelques minutes, car les requêtes sont espacées pour respecter les limites des sources.
