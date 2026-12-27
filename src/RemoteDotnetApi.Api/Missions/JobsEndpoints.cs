@@ -1,9 +1,7 @@
-using RemoteDotnetApi.Domain;
-using RemoteDotnetApi.Sources;
-using RemoteDotnetApi.Storage;
 using Microsoft.AspNetCore.Http.HttpResults;
+using RemoteDotnetApi.Core.Missions;
 
-namespace RemoteDotnetApi.Api;
+namespace RemoteDotnetApi.Api.Missions;
 
 public record PagedResponse<T>(IReadOnlyList<T> Items, int TotalCount, int Page, int PageSize, int TotalPages);
 
@@ -22,7 +20,7 @@ public static class JobsEndpoints
     }
 
     private static Results<Ok<PagedResponse<JobOffer>>, ProblemHttpResult> Search(
-        JobStore store,
+        IJobStore store,
         string? q,
         string? country,
         bool? remote,
@@ -59,13 +57,13 @@ public static class JobsEndpoints
             (int)Math.Ceiling(offers.Count / (double)pageSize)));
     }
 
-    private static Results<Ok<JobOffer>, NotFound> GetById(JobStore store, string id)
+    private static Results<Ok<JobOffer>, NotFound> GetById(IJobStore store, string id)
     {
         var offer = store.GetOpenOffers().FirstOrDefault(o => o.Id == id);
         return offer is null ? TypedResults.NotFound() : TypedResults.Ok(offer);
     }
 
-    private static Ok<SourceStatus[]> GetSources(IEnumerable<IJobSource> sources, JobStore store)
+    private static Ok<SourceStatus[]> GetSources(IEnumerable<IJobSource> sources, IJobStore store)
     {
         return TypedResults.Ok(sources
             .Select(s =>

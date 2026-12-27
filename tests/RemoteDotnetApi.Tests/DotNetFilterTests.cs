@@ -1,4 +1,4 @@
-using RemoteDotnetApi.Domain;
+using RemoteDotnetApi.Core.Missions;
 
 namespace RemoteDotnetApi.Tests;
 

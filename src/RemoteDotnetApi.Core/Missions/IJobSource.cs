@@ -1,6 +1,4 @@
-using RemoteDotnetApi.Domain;
-
-namespace RemoteDotnetApi.Sources;
+namespace RemoteDotnetApi.Core.Missions;
 
 public interface IJobSource
 {

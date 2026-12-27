@@ -1,7 +1,7 @@
 using System.Net;
 using Microsoft.Extensions.Options;
-using RemoteDotnetApi.Domain;
-using RemoteDotnetApi.Sources;
+using RemoteDotnetApi.Core.Missions;
+using RemoteDotnetApi.Infrastructure.Missions;
 
 namespace RemoteDotnetApi.Tests;
 

@@ -1,9 +1,10 @@
 using System.Collections.Concurrent;
 using System.Text.Json;
-using RemoteDotnetApi.Domain;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using RemoteDotnetApi.Core.Missions;
 
-namespace RemoteDotnetApi.Storage;
+namespace RemoteDotnetApi.Infrastructure.Missions;
 
 public class StorageOptions
 {
@@ -16,13 +17,11 @@ public class StorageOptions
     public int MaxAgeHours { get; set; } = 48;
 }
 
-public record SourceSnapshot(DateTimeOffset SyncedAt, IReadOnlyList<JobOffer> Offers);
-
 /// <summary>
 /// Keeps the offers in memory: there are only a few hundred of them and they can all be collected again.
 /// A JSON file lets them survive a restart.
 /// </summary>
-public class JobStore(IOptions<StorageOptions> options, TimeProvider clock, ILogger<JobStore> logger)
+public class JobStore(IOptions<StorageOptions> options, TimeProvider clock, ILogger<JobStore> logger) : IJobStore
 {
     private readonly ConcurrentDictionary<string, SourceSnapshot> _snapshots = new();
     private readonly SemaphoreSlim _fileLock = new(1, 1);

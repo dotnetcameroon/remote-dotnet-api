@@ -1,20 +1,25 @@
-using RemoteDotnetApi.Domain;
-using RemoteDotnetApi.Sources;
-using RemoteDotnetApi.Storage;
+using Microsoft.Extensions.Logging;
 
-namespace RemoteDotnetApi.Sync;
+namespace RemoteDotnetApi.Core.Missions;
 
-public class JobSynchronizer(IEnumerable<IJobSource> sources, JobStore store, ILogger<JobSynchronizer> logger)
+public record SyncResult(int Succeeded, int Failed)
+{
+    public bool AllFailed => Failed > 0 && Succeeded == 0;
+}
+
+public class JobSynchronizer(IEnumerable<IJobSource> sources, IJobStore store, ILogger<JobSynchronizer> logger)
 {
     /// <summary>Refreshes the enabled sources that were not synchronized since <paramref name="notSince"/>.</summary>
-    public Task SyncAsync(DateTimeOffset notSince, CancellationToken cancellationToken)
+    public async Task<SyncResult> SyncAsync(DateTimeOffset notSince, CancellationToken cancellationToken)
     {
-        return Task.WhenAll(sources
+        var results = await Task.WhenAll(sources
             .Where(s => s.IsEnabled && !(store.GetSnapshot(s.Name)?.SyncedAt > notSince))
             .Select(s => SyncAsync(s, cancellationToken)));
+
+        return new SyncResult(results.Count(succeeded => succeeded), results.Count(succeeded => !succeeded));
     }
 
-    private async Task SyncAsync(IJobSource source, CancellationToken cancellationToken)
+    private async Task<bool> SyncAsync(IJobSource source, CancellationToken cancellationToken)
     {
         try
         {
@@ -24,11 +29,13 @@ public class JobSynchronizer(IEnumerable<IJobSource> sources, JobStore store, IL
             var safeOffers = offers.Where(o => IsWebLink(o.Url)).ToList();
             await store.ReplaceAsync(source.Name, safeOffers, cancellationToken);
             logger.LogInformation("{Source}: {Count} offers collected", source.Name, safeOffers.Count);
+            return true;
         }
         catch (Exception ex) when (!cancellationToken.IsCancellationRequested)
         {
             // One failing source must not affect the others: its previous offers are kept
             logger.LogError(ex, "{Source}: the collection failed", source.Name);
+            return false;
         }
     }
 

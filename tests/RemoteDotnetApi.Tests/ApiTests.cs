@@ -6,7 +6,8 @@ using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using RemoteDotnetApi.Api;
-using RemoteDotnetApi.Storage;
+using RemoteDotnetApi.Api.Missions;
+using RemoteDotnetApi.Core.Missions;
 using static RemoteDotnetApi.Tests.TestData;
 
 namespace RemoteDotnetApi.Tests;
@@ -28,12 +29,12 @@ public sealed class ApiTests : IAsyncLifetime
 
             // No network access during the tests
             builder.ConfigureTestServices(services => services.Remove(services.Single(
-                s => s.ServiceType == typeof(IHostedService) && s.ImplementationType == typeof(Sync.SyncWorker))));
+                s => s.ServiceType == typeof(IHostedService) && s.ImplementationType == typeof(SyncWorker))));
         });
 
     public async Task InitializeAsync()
     {
-        var store = _factory.Services.GetRequiredService<JobStore>();
+        var store = _factory.Services.GetRequiredService<IJobStore>();
         await store.ReplaceAsync("A",
         [
             Offer("1", title: ".NET Developer"),

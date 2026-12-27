@@ -1,10 +1,11 @@
 using System.Net;
 using System.Net.Http.Headers;
+using System.Net.Http.Json;
 using System.Text.Json.Serialization;
-using RemoteDotnetApi.Domain;
 using Microsoft.Extensions.Options;
+using RemoteDotnetApi.Core.Missions;
 
-namespace RemoteDotnetApi.Sources;
+namespace RemoteDotnetApi.Infrastructure.Missions;
 
 /// <summary>
 /// Official offers in France ("API Offres d'emploi v2"). Requires an account on https://francetravail.io

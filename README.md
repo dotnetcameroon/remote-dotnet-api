@@ -56,11 +56,19 @@ C'est pour cette raison que l'API demande une clé, réservée aux applications 
 Prérequis : [SDK .NET 11](https://dotnet.microsoft.com/download/dotnet/11.0).
 
 ```sh
-dotnet run --project src/RemoteDotnetApi
+dotnet run --project src/RemoteDotnetApi.Api
 curl -H "X-Api-Key: dev-key" "http://localhost:5080/api/jobs?country=CM&contract=Contract"
 ```
 
 La première collecte prend quelques minutes, car les requêtes sont espacées pour respecter les limites des sources.
+
+Pour lancer une seule collecte, sans l'API :
+
+```sh
+dotnet run --project src/RemoteDotnetApi.Collector
+```
+
+Le programme s'arrête ensuite, avec un code d'erreur si toutes les sources ont échoué. En attendant SQL Server ([#13](https://github.com/dotnetcameroon/remote-dotnet-api/issues/13)), l'API ne voit pas ses résultats avant son prochain redémarrage : elle continue donc à collecter elle-même. Ne lancez pas les deux en même temps sur le même fichier.
 
 ```sh
 dotnet test
@@ -102,9 +110,11 @@ Par variables d'environnement. Ne jamais committer de clé.
 | `Storage__Path` | Fichier où les offres sont conservées |
 
 ```sh
-docker build -t remote-dotnet-api .
+docker build --target api -t remote-dotnet-api .
 docker run -p 8080:8080 -e Api__Keys__0=<clé> -v remote-dotnet-data:/app/data remote-dotnet-api
 ```
+
+L'image du programme de collecte se construit avec `--target collector`.
 
 Une seule instance doit tourner à la fois : les offres sont gardées en mémoire et dans un fichier.
 
@@ -112,7 +122,7 @@ Une seule instance doit tourner à la fois : les offres sont gardées en mémoir
 
 Lisez l'[architecture](./docs/ARCHITECTURE.md), choisissez un [ticket](https://github.com/dotnetcameroon/remote-dotnet-api/issues), créez une branche `feature/<nom>` depuis `main`, puis ouvrez une pull request.
 
-Pour ajouter une source, implémentez `IJobSource` dans `src/RemoteDotnetApi/Sources` et déclarez-la dans `Program.cs`. Vérifiez d'abord que ses conditions d'utilisation autorisent l'affichage de ses offres : pas d'aspiration de sites sans accord.
+Pour ajouter une source, implémentez `IJobSource` dans `src/RemoteDotnetApi.Infrastructure/Missions` et déclarez-la dans `MissionsServiceCollectionExtensions.cs`. Vérifiez d'abord que ses conditions d'utilisation autorisent l'affichage de ses offres : pas d'aspiration de sites sans accord.
 
 ## Licence
 

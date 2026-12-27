@@ -1,6 +1,6 @@
 using System.Text.RegularExpressions;
 
-namespace RemoteDotnetApi.Domain;
+namespace RemoteDotnetApi.Core.Missions;
 
 /// <summary>Search engines are fuzzy: this keeps only the offers that really are about .NET.</summary>
 public static partial class DotNetFilter

@@ -1,8 +1,9 @@
 using System.Net.Http.Headers;
-using RemoteDotnetApi.Domain;
+using System.Net.Http.Json;
 using Microsoft.Extensions.Options;
+using RemoteDotnetApi.Core.Missions;
 
-namespace RemoteDotnetApi.Sources;
+namespace RemoteDotnetApi.Infrastructure.Missions;
 
 /// <summary>Remote offers. Documentation and terms: https://himalayas.app/api</summary>
 public class HimalayasSource(HttpClient http, IOptions<HimalayasOptions> options) : IJobSource

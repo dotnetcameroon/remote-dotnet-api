@@ -1,4 +1,4 @@
-namespace RemoteDotnetApi.Domain;
+namespace RemoteDotnetApi.Core.Missions;
 
 /// <param name="Code">ISO 3166-1 alpha-2 code.</param>
 /// <param name="Name">English name, as used by the sources.</param>

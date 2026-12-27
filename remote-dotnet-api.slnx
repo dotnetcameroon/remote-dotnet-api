@@ -1,4 +1,7 @@
 <Solution>
-  <Project Path="src/RemoteDotnetApi/RemoteDotnetApi.csproj" />
+  <Project Path="src/RemoteDotnetApi.Api/RemoteDotnetApi.Api.csproj" />
+  <Project Path="src/RemoteDotnetApi.Collector/RemoteDotnetApi.Collector.csproj" />
+  <Project Path="src/RemoteDotnetApi.Core/RemoteDotnetApi.Core.csproj" />
+  <Project Path="src/RemoteDotnetApi.Infrastructure/RemoteDotnetApi.Infrastructure.csproj" />
   <Project Path="tests/RemoteDotnetApi.Tests/RemoteDotnetApi.Tests.csproj" />
 </Solution>
