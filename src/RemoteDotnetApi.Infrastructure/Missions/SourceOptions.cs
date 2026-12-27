@@ -1,4 +1,4 @@
-namespace RemoteDotnetApi.Sources;
+namespace RemoteDotnetApi.Infrastructure.Missions;
 
 public class HimalayasOptions
 {

@@ -1,7 +1,7 @@
-using RemoteDotnetApi.Storage;
 using Microsoft.Extensions.Options;
+using RemoteDotnetApi.Core.Missions;
 
-namespace RemoteDotnetApi.Sync;
+namespace RemoteDotnetApi.Api.Missions;
 
 public class SyncOptions
 {
@@ -9,7 +9,7 @@ public class SyncOptions
 }
 
 public class SyncWorker(
-    JobStore store,
+    IJobStore store,
     JobSynchronizer synchronizer,
     IOptions<SyncOptions> options,
     TimeProvider clock) : BackgroundService

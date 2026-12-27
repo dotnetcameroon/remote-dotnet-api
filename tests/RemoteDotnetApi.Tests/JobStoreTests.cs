@@ -1,6 +1,5 @@
 using Microsoft.Extensions.Logging.Abstractions;
-using RemoteDotnetApi.Sources;
-using RemoteDotnetApi.Sync;
+using RemoteDotnetApi.Core.Missions;
 using static RemoteDotnetApi.Tests.TestData;
 
 namespace RemoteDotnetApi.Tests;
@@ -102,5 +101,34 @@ public class JobStoreTests
         await new JobSynchronizer([source], store, NullLogger<JobSynchronizer>.Instance).SyncAsync(_clock.Now, default);
 
         Assert.Empty(store.GetOpenOffers());
+    }
+
+    [Theory]
+    [InlineData(false, false, false)]
+    [InlineData(true, false, false)]
+    [InlineData(true, true, true)]
+    public async Task Reports_when_every_source_failed(bool firstFails, bool secondFails, bool expected)
+    {
+        FakeSource Source(string name, bool fails) =>
+            new(name, () => fails ? throw new HttpRequestException("down") : []);
+
+        var result = await new JobSynchronizer(
+            [Source("A", firstFails), Source("B", secondFails)],
+            Store(_clock),
+            NullLogger<JobSynchronizer>.Instance).SyncAsync(_clock.Now, default);
+
+        Assert.Equal(expected, result.AllFailed);
+    }
+
+    [Fact]
+    public async Task Does_not_report_a_failure_when_no_source_is_enabled()
+    {
+        var disabled = new FakeSource("A", () => []) { IsEnabled = false };
+
+        var result = await new JobSynchronizer([disabled], Store(_clock), NullLogger<JobSynchronizer>.Instance)
+            .SyncAsync(_clock.Now, default);
+
+        Assert.Equal(new SyncResult(0, 0), result);
+        Assert.False(result.AllFailed);
     }
 }

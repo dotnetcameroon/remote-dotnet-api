@@ -165,7 +165,7 @@ L'arrêt automatique de l'API et de la base réduit le coût, mais la première 
 | Limiter la collecte aux missions | À faire : les emplois salariés sont encore renvoyés |
 | Recherche, sous le nom `/api/jobs` | Fait |
 | Stockage | En mémoire et dans un fichier JSON, à remplacer par SQL Server |
-| Projets séparés `Core`, `Infrastructure`, `Api`, `Collector` | À faire : un seul projet aujourd'hui |
+| Projets séparés `Core`, `Infrastructure`, `Api`, `Collector` | Fait. L'API collecte encore elle-même, jusqu'au passage à SQL Server |
 | Profils de freelances | À faire |
 | Hébergement Azure | À faire |
 

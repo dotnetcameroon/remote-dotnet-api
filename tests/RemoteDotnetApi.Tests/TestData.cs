@@ -2,9 +2,8 @@ using System.Net;
 using System.Text;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
-using RemoteDotnetApi.Domain;
-using RemoteDotnetApi.Sources;
-using RemoteDotnetApi.Storage;
+using RemoteDotnetApi.Core.Missions;
+using RemoteDotnetApi.Infrastructure.Missions;
 
 namespace RemoteDotnetApi.Tests;
 

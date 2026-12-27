@@ -1,8 +1,9 @@
+using System.Net.Http.Json;
 using System.Text.Json.Serialization;
-using RemoteDotnetApi.Domain;
 using Microsoft.Extensions.Options;
+using RemoteDotnetApi.Core.Missions;
 
-namespace RemoteDotnetApi.Sources;
+namespace RemoteDotnetApi.Infrastructure.Missions;
 
 /// <summary>Documentation and terms: https://developer.adzuna.com. Requires a key.</summary>
 public class AdzunaSource(HttpClient http, IOptions<AdzunaOptions> options) : IJobSource

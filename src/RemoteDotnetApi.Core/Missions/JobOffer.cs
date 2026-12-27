@@ -1,7 +1,7 @@
 using System.Security.Cryptography;
 using System.Text;
 
-namespace RemoteDotnetApi.Domain;
+namespace RemoteDotnetApi.Core.Missions;
 
 public enum ContractType
 {
